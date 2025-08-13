@@ -4,9 +4,11 @@ import pandas as pd
 from jinja2 import Environment, FileSystemLoader
 from datetime import datetime
 from dotenv import load_dotenv
+from pathlib import Path
 
-load_dotenv()
-
+env_path = Path(__file__).parent / ".env"
+load_dotenv(env_path, override=True)
+print("Loaded .env contents:", os.getenv("PRODUCTHUNT_TOKEN"))
 TOKEN = os.getenv("PRODUCTHUNT_TOKEN")
 if not TOKEN:
     print("ERROR: PRODUCTHUNT_TOKEN not set in .env. See README or docs.")
