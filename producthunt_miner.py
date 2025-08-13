@@ -4,105 +4,187 @@ import pandas as pd
 from jinja2 import Environment, FileSystemLoader
 from datetime import datetime
 from dotenv import load_dotenv
-from pathlib import Path
+import json
 
-env_path = Path(__file__).parent / ".env"
-load_dotenv(env_path, override=True)
-print("Loaded .env contents:", os.getenv("PRODUCTHUNT_TOKEN"))
-TOKEN = os.getenv("PRODUCTHUNT_TOKEN")
-if not TOKEN:
-    print("ERROR: PRODUCTHUNT_TOKEN not set in .env. See README or docs.")
-    exit(1)
+# Load environment variables from .env file
+load_dotenv()
 
-KEYWORDS = os.getenv("KEYWORDS", "saas,artificial-intelligence,productivity").split(",")
-UPVOTE_THRESHOLD = int(os.getenv("UPVOTE_THRESHOLD", 50))
+# Configuration from environment variables
+PRODUCTHUNT_TOKEN = os.getenv("PRODUCTHUNT_TOKEN")
+KEYWORDS = os.getenv("KEYWORDS", "").split(",")
+UPVOTE_THRESHOLD = int(os.getenv("UPVOTE_THRESHOLD", 10))
 RESULTS_PER_KEYWORD = int(os.getenv("RESULTS_PER_KEYWORD", 20))
 OUTPUT_DIR = os.getenv("OUTPUT_DIR", "docs")
+POSTED_AFTER = os.getenv("POSTED_AFTER", None)  # Format: YYYY-MM-DD
 
-def query_producthunt(keyword, count):
-    headers = {
-        "Authorization": f"Bearer {TOKEN}",
-        "Content-Type": "application/json"
+# Ensure output directory exists
+os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+# GraphQL query for Product Hunt API (fetch posts ordered by votes)
+QUERY = """
+query($first: Int!, $after: String, $postedAfter: DateTime) {
+  posts(first: $first, after: $after, order: VOTES, postedAfter: $postedAfter) {
+    pageInfo {
+      hasNextPage
+      endCursor
     }
-    query = """
-    query($first: Int!) {
-      posts(first: $first) {
-        edges {
-          node {
-            id
-            name
-            tagline
-            votesCount
-            url
-            thumbnail {
-              url
+    edges {
+      node {
+        name
+        tagline
+        votesCount
+        url
+        thumbnail {
+          url
+        }
+        description
+        commentsCount
+        createdAt
+        reviewsRating
+        topics {
+          edges {
+            node {
+              name
             }
-            topics(first: 10) {
-              edges {
-                node {
-                  name
-                }
-              }
-            }
-            createdAt
           }
+        }
+        makers {
+          name
         }
       }
     }
-    """
-    payload = {
-        "query": query,
-        "variables": {"first": count}
+  }
+}
+"""
+
+def fetch_producthunt_data(first, after=None, posted_after=None):
+    """Fetch data from Product Hunt API."""
+    url = "https://api.producthunt.com/v2/api/graphql"
+    headers = {
+        "Authorization": f"Bearer {PRODUCTHUNT_TOKEN}",
+        "Content-Type": "application/json"
     }
-    resp = requests.post("https://api.producthunt.com/v2/api/graphql", headers=headers, json=payload)
-    print(f"DEBUG: API response for all posts: status={resp.status_code}, response={resp.text}")
-    if resp.status_code != 200 or "errors" in resp.json():
-        return []
+    variables = {
+        "first": first,
+        "after": after,
+        "postedAfter": posted_after
+    }
+    payload = {
+        "query": QUERY,
+        "variables": variables
+    }
+    
+    try:
+        response = requests.post(url, json=payload, headers=headers)
+        response.raise_for_status()
+        data = response.json()
+        print(f"API response: {json.dumps(data, indent=2)}")  # Debug print
+        return data
+    except requests.RequestException as e:
+        print(f"Error fetching data: {e}")
+        return None
+
+def parse_producthunt_data(data, keywords):
+    """Parse the API response and filter by keywords and upvote threshold."""
+    if not data or "data" not in data or "posts" not in data["data"]:
+        print("No valid data in response")
+        return [], False, None
+    
+    edges = data["data"]["posts"]["edges"]
+    page_info = data["data"]["posts"]["pageInfo"]
     results = []
-    edges = resp.json().get("data", {}).get("posts", {}).get("edges", [])
-    print(f"DEBUG: Found {len(edges)} posts before filtering by keyword and threshold (threshold={UPVOTE_THRESHOLD})")
+    
     for edge in edges:
         node = edge["node"]
-        topics = [t["node"]["name"] for t in node["topics"]["edges"]]
-        if keyword.lower() in [t.lower() for t in topics] and node["votesCount"] >= UPVOTE_THRESHOLD:
+        # Check if any keyword appears in name, tagline, description, or topics
+        text = f"{node['name']} {node['tagline']} {node['description'] or ''}".lower()
+        topics_list = [e["node"]["name"].lower() for e in node["topics"]["edges"]]
+        if any(keyword.lower() in text or keyword.lower() in topics_list for keyword in keywords) and node["votesCount"] >= UPVOTE_THRESHOLD:
             results.append({
-                "id": node["id"],
                 "name": node["name"],
                 "tagline": node["tagline"],
-                "votes": node["votesCount"],
+                "votesCount": node["votesCount"],
+                "url": node["url"],
                 "thumbnail": node["thumbnail"]["url"] if node["thumbnail"] else "",
-                "redirect_url": node["url"],
-                "topics": topics,
-                "created_at": node["createdAt"]
+                "commentsCount": node["commentsCount"],
+                "createdAt": node["createdAt"],
+                "reviewsRating": node.get("reviewsRating", 0.0),
+                "topics": ", ".join([e["node"]["name"] for e in node["topics"]["edges"]]),
+                "makers": ", ".join([m["name"] for m in node["makers"]]) if node["makers"] else ""
             })
-    print(f"DEBUG: Found {len(results)} posts for {keyword} after filtering")
-    return results
+    
+    return results, page_info["hasNextPage"], page_info["endCursor"]
 
-def save_results(all_results):
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    df = pd.DataFrame(all_results)
-    if df.empty:
-        print("No high-upvote items found with current settings.")
-    csv_path = os.path.join(OUTPUT_DIR, f"ph_results_{timestamp}.csv")
-    json_path = os.path.join(OUTPUT_DIR, f"ph_results_{timestamp}.json")
-    html_path = os.path.join(OUTPUT_DIR, f"index.html")
-    df.to_csv(csv_path, index=False)
-    df.to_json(json_path, orient="records", indent=2)
-    env = Environment(loader=FileSystemLoader("templates"))
-    template = env.get_template("report_template.html")
-    html_content = template.render(rows=df.to_dict("records"), generated_at=timestamp)
-    with open(html_path, "w", encoding="utf-8") as f:
-        f.write(html_content)
-    print(f"[+] saved: {csv_path}, {json_path}, {html_path}")
+def save_to_csv(data, timestamp):
+    """Save data to CSV file."""
+    if not data:
+        return
+    df = pd.DataFrame(data)
+    output_file = os.path.join(OUTPUT_DIR, f"ph_results_{timestamp}.csv")
+    df.to_csv(output_file, index=False, encoding='utf-8')
+    print(f"Saved CSV: {output_file}")
+
+def save_to_json(data, timestamp):
+    """Save data to JSON file."""
+    if not data:
+        return
+    output_file = os.path.join(OUTPUT_DIR, f"ph_results_{timestamp}.json")
+    with open(output_file, "w", encoding='utf-8') as f:
+        json.dump(data, f, indent=2)
+    print(f"Saved JSON: {output_file}")
+
+def save_to_html(data, timestamp):
+    """Save data to HTML file using Jinja2 template."""
+    if not data:
+        return
+    env = Environment(loader=FileSystemLoader("."))
+    template = env.get_template("template.html")
+    output_file = os.path.join(OUTPUT_DIR, "index.html")
+    with open(output_file, "w", encoding='utf-8') as f:
+        f.write(template.render(products=data, timestamp=timestamp))
+    print(f"Saved HTML: {output_file}")
 
 def main():
-    all_results = []
-    for keyword in KEYWORDS:
-        print(f"[+] searching: {keyword}")
-        results = query_producthunt(keyword.strip(), RESULTS_PER_KEYWORD)
-        all_results.extend(results)
-    save_results(all_results)
+    """Main function to fetch, process, and save Product Hunt data."""
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    all_results = {}
+    posted_after = POSTED_AFTER + "T00:00:00Z" if POSTED_AFTER else None  # Convert to ISO if set
+    
+    print("Fetching data for posts...")
+    current_results = []
+    after = None
+    has_next = True
+    page_size = min(50, RESULTS_PER_KEYWORD * len(KEYWORDS))  # Fetch enough for all keywords
+    
+    while has_next and len(current_results) < (RESULTS_PER_KEYWORD * len(KEYWORDS)):
+        data = fetch_producthunt_data(page_size, after, posted_after)
+        if data:
+            results, has_next, after = parse_producthunt_data(data, KEYWORDS)
+            current_results.extend(results)
+        else:
+            break
+    
+    # Deduplicate by URL
+    for result in current_results:
+        all_results[result["url"]] = result
+    
+    all_results_list = list(all_results.values())
+    
+    if all_results_list:
+        # Sort by votes descending
+        df = pd.DataFrame(all_results_list).sort_values(by="votesCount", ascending=False)
+        all_results_list = df.to_dict(orient="records")
+        
+        # Print basic stats for research
+        print(f"Number of unique results: {len(df)}")
+        print(f"Average votes: {df['votesCount'].mean():.2f}")
+        print(f"Highest votes: {df['votesCount'].max()} ({df.loc[df['votesCount'].idxmax()]['name']})")
+        
+        save_to_csv(all_results_list, timestamp)
+        save_to_json(all_results_list, timestamp)
+        save_to_html(all_results_list, timestamp)
+    else:
+        print("No results found above the upvote threshold or matching keywords.")
 
 if __name__ == "__main__":
     main()
