@@ -1,0 +1,128 @@
+[
+  {
+    "id":"1003516",
+    "name":"Sellinger AI",
+    "tagline":"Autonomous AI LinkedIn Outreach",
+    "votes":212,
+    "thumbnail":"https:\/\/ph-files.imgix.net\/b9fc790b-22f0-4f6a-9c8d-ecb552aaae8a.png?auto=format",
+    "redirect_url":"https:\/\/www.producthunt.com\/products\/sellingerai?utm_campaign=producthunt-api&utm_medium=api-v2&utm_source=Application%3A+Hunt+Idea+Miner+%28ID%3A+213566%29",
+    "topics":[
+      "Sales",
+      "SaaS",
+      "Artificial Intelligence"
+    ],
+    "created_at":"2025-08-12T07:01:00Z"
+  },
+  {
+    "id":"1002916",
+    "name":"Trufflow",
+    "tagline":"Map how software gets used across teams",
+    "votes":168,
+    "thumbnail":"https:\/\/ph-files.imgix.net\/f51dec2d-3bd6-4515-8eb9-f2279485eb04.png?auto=format",
+    "redirect_url":"https:\/\/www.producthunt.com\/products\/trufflow?utm_campaign=producthunt-api&utm_medium=api-v2&utm_source=Application%3A+Hunt+Idea+Miner+%28ID%3A+213566%29",
+    "topics":[
+      "Analytics",
+      "SaaS",
+      "Business Intelligence"
+    ],
+    "created_at":"2025-08-12T07:01:00Z"
+  },
+  {
+    "id":"1003917",
+    "name":"Ikiform",
+    "tagline":"An open-source alternative to Google Forms and Typeform",
+    "votes":132,
+    "thumbnail":"https:\/\/ph-files.imgix.net\/36906114-9b32-4b19-8855-eab1aef9d850.vnd.microsoft.icon?auto=format",
+    "redirect_url":"https:\/\/www.producthunt.com\/products\/ikiform?utm_campaign=producthunt-api&utm_medium=api-v2&utm_source=Application%3A+Hunt+Idea+Miner+%28ID%3A+213566%29",
+    "topics":[
+      "Open Source",
+      "SaaS",
+      "GitHub",
+      "Data"
+    ],
+    "created_at":"2025-08-12T07:01:00Z"
+  },
+  {
+    "id":"1002614",
+    "name":"Leads Ward",
+    "tagline":"Stop bad leads with AI-powered form filtering for businesses",
+    "votes":102,
+    "thumbnail":"https:\/\/ph-files.imgix.net\/56e05c3f-dd5c-4d00-8c81-6fdea6c1c752.png?auto=format",
+    "redirect_url":"https:\/\/www.producthunt.com\/products\/leads-ward?utm_campaign=producthunt-api&utm_medium=api-v2&utm_source=Application%3A+Hunt+Idea+Miner+%28ID%3A+213566%29",
+    "topics":[
+      "Marketing",
+      "SaaS",
+      "Artificial Intelligence"
+    ],
+    "created_at":"2025-08-12T07:01:00Z"
+  },
+  {
+    "id":"1003977",
+    "name":"Mobile App Help Center SDK by HelpKit",
+    "tagline":"Add a Notion powered help desk to your mobile app",
+    "votes":55,
+    "thumbnail":"https:\/\/ph-files.imgix.net\/b6221e02-074a-4b10-b8df-ddc431c36801.png?auto=format",
+    "redirect_url":"https:\/\/www.producthunt.com\/products\/mobile-app-help-center-sdk-by-helpkit?utm_campaign=producthunt-api&utm_medium=api-v2&utm_source=Application%3A+Hunt+Idea+Miner+%28ID%3A+213566%29",
+    "topics":[
+      "Customer Success",
+      "SaaS",
+      "Notion"
+    ],
+    "created_at":"2025-08-12T07:01:00Z"
+  },
+  {
+    "id":"980308",
+    "name":"Recall",
+    "tagline":"Chat with everything you\u2019ve read, heard, watched, or noted",
+    "votes":350,
+    "thumbnail":"https:\/\/ph-files.imgix.net\/cca4b0b7-5d52-4358-a115-b5cc99945952.png?auto=format",
+    "redirect_url":"https:\/\/www.producthunt.com\/products\/recall-6?utm_campaign=producthunt-api&utm_medium=api-v2&utm_source=Application%3A+Hunt+Idea+Miner+%28ID%3A+213566%29",
+    "topics":[
+      "Productivity",
+      "Notes",
+      "Artificial Intelligence"
+    ],
+    "created_at":"2025-08-12T07:01:00Z"
+  },
+  {
+    "id":"1004203",
+    "name":"v0.app by Vercel",
+    "tagline":"The AI builder for everyone",
+    "votes":291,
+    "thumbnail":"https:\/\/ph-files.imgix.net\/7225c497-8c9e-4e00-a832-0485c4eb50b4.png?auto=format",
+    "redirect_url":"https:\/\/www.producthunt.com\/products\/v0?utm_campaign=producthunt-api&utm_medium=api-v2&utm_source=Application%3A+Hunt+Idea+Miner+%28ID%3A+213566%29",
+    "topics":[
+      "Productivity",
+      "Developer Tools",
+      "Artificial Intelligence"
+    ],
+    "created_at":"2025-08-12T07:01:00Z"
+  },
+  {
+    "id":"1002467",
+    "name":"Finden",
+    "tagline":"AI workspace to unify, automate, and run your business",
+    "votes":275,
+    "thumbnail":"https:\/\/ph-files.imgix.net\/09990c0c-0e33-4e39-80c2-b2d4161add1a.png?auto=format",
+    "redirect_url":"https:\/\/www.producthunt.com\/products\/finden?utm_campaign=producthunt-api&utm_medium=api-v2&utm_source=Application%3A+Hunt+Idea+Miner+%28ID%3A+213566%29",
+    "topics":[
+      "Productivity",
+      "Fintech",
+      "Artificial Intelligence"
+    ],
+    "created_at":"2025-08-12T07:01:00Z"
+  },
+  {
+    "id":"1004283",
+    "name":"Cobot",
+    "tagline":"The first to-do app that does it for you.",
+    "votes":150,
+    "thumbnail":"https:\/\/ph-files.imgix.net\/fd56d733-7598-410f-91b3-29e722406e37.png?auto=format",
+    "redirect_url":"https:\/\/www.producthunt.com\/products\/cobot-2?utm_campaign=producthunt-api&utm_medium=api-v2&utm_source=Application%3A+Hunt+Idea+Miner+%28ID%3A+213566%29",
+    "topics":[
+      "Productivity",
+      "Artificial Intelligence"
+    ],
+    "created_at":"2025-08-12T07:01:00Z"
+  }
+]

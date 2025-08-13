@@ -1,0 +1,8 @@
+Product Hunt:
+API Key: 0ORtcGRrBSK5Gj9KyHtbDyhjHgKNDzKiGiJOk5wySwQ
+API Secret: ogabC10DpFG4e7lZCmoR0JetgzurcgrAxQuImx_4Pqk
+
+Developer Token
+Token: njHQce92V8kbhpV-n3hOm4QI_Tp1afuyO5qlzCKZsHE
+User Context: David Long
+Expires: Never
