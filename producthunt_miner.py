@@ -20,7 +20,7 @@ POSTED_AFTER = os.getenv("POSTED_AFTER", None)  # Format: YYYY-MM-DD
 # Ensure output directory exists
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-# GraphQL query for Product Hunt API (fetch posts ordered by votes)
+# GraphQL query for Product Hunt API (removed reviewsRating)
 QUERY = """
 query($first: Int!, $after: String, $postedAfter: DateTime) {
   posts(first: $first, after: $after, order: VOTES, postedAfter: $postedAfter) {
@@ -40,7 +40,6 @@ query($first: Int!, $after: String, $postedAfter: DateTime) {
         description
         commentsCount
         createdAt
-        reviewsRating
         topics {
           edges {
             node {
@@ -108,7 +107,6 @@ def parse_producthunt_data(data, keywords):
                 "thumbnail": node["thumbnail"]["url"] if node["thumbnail"] else "",
                 "commentsCount": node["commentsCount"],
                 "createdAt": node["createdAt"],
-                "reviewsRating": node.get("reviewsRating", 0.0),
                 "topics": ", ".join([e["node"]["name"] for e in node["topics"]["edges"]]),
                 "makers": ", ".join([m["name"] for m in node["makers"]]) if node["makers"] else ""
             })

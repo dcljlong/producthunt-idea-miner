@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Hunt Top Apps Research</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1 { color: #333; }
+        table { border-collapse: collapse; width: 100%; max-width: 1400px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #f4f4f4; font-weight: bold; }
+        td img { max-width: 100px; height: auto; }
+        a { color: #0066cc; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .no-image { color: #888; }
+    </style>
+</head>
+<body>
+    <h1>Product Hunt Top Apps Research ({{ timestamp }})</h1>
+    <table>
+        <tr>
+            <th>Name</th>
+            <th>Tagline</th>
+            <th>Votes</th>
+            <th>Comments</th>
+            <th>Created At</th>
+            <th>Topics</th>
+            <th>Makers</th>
+            <th>URL</th>
+            <th>Thumbnail</th>
+        </tr>
+        {% for product in products %}
+        <tr>
+            <td>{{ product.name }}</td>
+            <td>{{ product.tagline }}</td>
+            <td>{{ product.votesCount }}</td>
+            <td>{{ product.commentsCount }}</td>
+            <td>{{ product.createdAt }}</td>
+            <td>{{ product.topics }}</td>
+            <td>{{ product.makers }}</td>
+            <td><a href="{{ product.url }}" target="_blank">Link</a></td>
+            <td>
+                {% if product.thumbnail %}
+                <img src="{{ product.thumbnail }}" alt="{{ product.name }} thumbnail">
+                {% else %}
+                <span class="no-image">No image</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>
